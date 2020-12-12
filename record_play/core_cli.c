@@ -7,6 +7,7 @@
 
 #include "mxos.h"
 #include "core_cli.h"
+#include "audio_interface.h"
 
 static void change_wifi_conf(const char *ssid, const char *password)
 {
@@ -48,19 +49,20 @@ static MXOS_CLI_FUNC(cli_wifi)
 
 static MXOS_CLI_FUNC(cli_pair)
 {
-	printf("Enter Pairing mode...\r\n");
+	mcli_printf("Enter Pairing mode...\r\n");
 	// TODO
 }
 
 static MXOS_CLI_FUNC(cli_record)
 {
 	mcli_printf("Start recording...\r\n");
-	// TODO
+	audio_state = STATE_RECORD;
 }
 
 static MXOS_CLI_FUNC(cli_play)
 {
 	mcli_printf("Playing...\r\n");
+	audio_state = STATE_PLAY;
 }
 
 static mcli_cmd_t main_clis[] = {

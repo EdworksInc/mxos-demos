@@ -10,4 +10,9 @@
 #define MXOS_CLI_FUNC(name)	void name(int argc, char* argv[])
 #endif
 
+#define STATE_NONE 0
+#define STATE_RECORD 1
+#define STATE_PLAY 2
+
+extern int audio_state;
 void core_cli_register(void);
