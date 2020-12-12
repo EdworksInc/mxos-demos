@@ -1,6 +1,7 @@
 
 #include "mxos.h"
 #include "audio_interface.h"
+#include "core_cli.h"
 
 #define player_log(M, ...) custom_log("player", M, ##__VA_ARGS__)
 
@@ -13,7 +14,7 @@ void audio_dac_empty(void)
 }
 
 #ifndef TEST_PLAY_IMMEDIATELY
-static void reocrd(uint8_t *buf, int len)
+static void record(uint8_t *buf, int len)
 {
     int offset = 0, ret;
     
@@ -60,12 +61,15 @@ int main( void )
 	err = mxos_system_init();
 	require_noerr(err, exit);
 
+    core_cli_register();
+
     audio_init();
     player_log("audio_inited");
     
     app_init_psram(); // enable PSram  
 
     player_log("record start");
+    return 0;
 
 #ifndef TEST_PLAY_IMMEDIATELY
     /* record 1MB data then play */
@@ -74,7 +78,7 @@ int main( void )
         psbuf = Psram_reserve_malloc(len);
         
         player_log("start recored %d bytes, buf=%p", len, psbuf);
-        reocrd(psbuf, len);
+        record(psbuf, len);
 
         player_log("read %d bytes, start play", len);
         play(psbuf, len);

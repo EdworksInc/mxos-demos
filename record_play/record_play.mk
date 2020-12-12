@@ -24,4 +24,4 @@
 
 NAME := player_demo
 
-$(NAME)_SOURCES := main.c 
+$(NAME)_SOURCES := main.c core_cli.c
