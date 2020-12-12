@@ -1,0 +1,7 @@
+NAME := EMW3085
+
+MODULE := EMW3085
+HOST_MCU_FAMILY := MW3085
+
+# Global includes
+GLOBAL_INCLUDES  := .
