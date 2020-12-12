@@ -20,7 +20,7 @@
     - Demos/iperf_test/iperf_task.c           iperf tasks implement
     - Demos/iperf_test/iperf_main.c           iperf test application
     - Demos/iperf_test/iperf_debug.h          iperf debug macros
-    - Demos/iperf_test/mxos_config.h          MiCO function header file
+    - Demos/iperf_test/mico_config.h          MiCO function header file
 
 @par Hardware and Software environment    
     - This demo has been tested on MiCOKit-3165 board,MiCOKit-3166 board,MiCOKit-3239 board

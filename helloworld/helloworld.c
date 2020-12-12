@@ -1,6 +1,6 @@
 /**
  ******************************************************************************
- * @file    hello_world.c
+ * @file    helloworld.c
  * @author  Snow Yang
  * @version V1.0.0
  * @date    2-Feb-2019
@@ -32,22 +32,15 @@
 
 #include "mxos.h"
 
-#define app_log(M, ...)       MXOS_LOG(CONFIG_APP_DEBUG, "APP", M, ##__VA_ARGS__)
+#define app_log(M, ...) MXOS_LOG(CONFIG_APP_DEBUG, "APP", M, ##__VA_ARGS__)
 
 int main(void)
 {
 	/* Start mxos system functions according to mxos_config.h*/
-	mxos_Context_t *context;
-	context = system_context_init();
 	mxos_system_init();
 
 	/* Output on debug serial port */
 	app_log("Hello world!");
 
-	/* Toggle mxos system led available on most mxosKits */
-	while (1)
-	{
-		//mhal_gpio_toggle(MXOS_SYS_LED);
-		mos_sleep(1.0);
-	}
+	return 0;
 }

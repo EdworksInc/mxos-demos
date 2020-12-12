@@ -22,6 +22,6 @@
  *                    Constants
  ******************************************************/
 
-//#define mxos_IPERF_DEBUG_ENABLE
+//#define MICO_IPERF_DEBUG_ENABLE
 
 

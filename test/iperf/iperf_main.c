@@ -23,7 +23,7 @@
 
 uint8_t uap_up = 0;
 
-static void Notify_WifiStatusHandler( WiFiEvent status, void* const inContext )
+static void wifistatus_notify( WiFiEvent status, void* const inContext )
 {
   switch (status) 
   {
@@ -46,13 +46,11 @@ int main( void )
 {
     merr_t err = kNoErr;
 
-    /*Register user function for MiCO nitification: WiFi status changed */
-    err = mxos_system_notify_register( mxos_notify_WIFI_STATUS_CHANGED,
-                                       (void *) Notify_WifiStatusHandler, NULL );
-    require_noerr( err, exit );
-
-    /* Start MiCO system functions according to mxos_config.h */
+    /* Initialize network(Wi-Fi, TCP/IP) */
     mxos_system_init( );
+
+    /* Register Wi-Fi status notification */
+    mxos_system_notify_register(mxos_notify_WIFI_STATUS_CHANGED, wifistatus_notify, NULL);
 
     /* Register iperf command to test   */
     iperf_cli_register();

@@ -1,7 +1,7 @@
 //////////////////////////////////////////////////////////////
 // smtpclient.c for send mail by navy 2004.3.22
 
-//#define DEBUG
+//#define _MXOS_DEBUG_
 //#define SMTP_DEBUG5
 
 //#define SMTP_IO_DEBUG /* added by jinfeng */
@@ -17,7 +17,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
-#include "mico.h"
+#include "mxos.h"
 #include "smtpclient.h"
 
 typedef unsigned char byte;
@@ -42,7 +42,7 @@ typedef unsigned char byte;
 //
 /////////////////////////////////////////////////////////////////////
 
-#ifdef DEBUG
+#ifdef _MXOS_DEBUG_
 #define SMTP_DEBUG(a) a
 #else
 #define SMTP_DEBUG(a) /*a*/
@@ -70,7 +70,7 @@ typedef unsigned char byte;
 #define SMTP_RCV_END            SMTP_CRLF
 #define SMTP_RCV_ESMTP          ("ESMTP")
 #define SMTP_RCV_SMTP           ("SMTP")
-#define SMTP_RCV_SERVOK         ("220")     // 220 �������
+#define SMTP_RCV_SERVOK         ("220")     // 220 �������?
 #define SMTP_RCV_HELO           ("250")     // 250 Ҫ����ʼ��������
 
 #define SMTP_RCV_EHLO           ("250")     // 250 Ҫ����ʼ��������
@@ -84,9 +84,9 @@ typedef unsigned char byte;
 #define SMTP_RCV_SEND_END       ("250")
 #define SMTP_RCV_RSET           ("250")
 #define SMTP_RCV_NOOP           ("250")
-#define SMTP_RCV_QUIT           ("221")     // 221 ����رմ����ŵ�
+#define SMTP_RCV_QUIT           ("221")     // 221 ����رմ����ŵ�?
 
-#define SMTP_SEND_BLOCK_SIZE    (1024)      // ÿ�η����ż����ݵĿ�Ĵ�С
+#define SMTP_SEND_BLOCK_SIZE    (1024)      // ÿ�η����ż����ݵĿ�Ĵ��?
 
 #define SMTP_APPEND_TO_MAX 8
 
@@ -147,13 +147,13 @@ static ssize_t writen(SMTP *psmtp, const void *vptr, size_t n)
     if (psmtp->ssl == NULL) {
         ret = send(psmtp->sockfd, vptr, n, 0);
     } else {
-        ret = ssl_send(psmtp->ssl, (uint8_t *)vptr, n);
+        ret = mtls_send(psmtp->ssl, (uint8_t *)vptr, n);
     }
     
     if (-1 == ret)
     {
         if (psmtp->ssl) {
-            ssl_close(psmtp->ssl);
+            mtls_close(psmtp->ssl);
             psmtp->ssl = NULL;
         }
         close(psmtp->sockfd);
@@ -176,8 +176,8 @@ static ssize_t readtimeout(SMTP *psmtp, void *buf, unsigned int len, int timeout
     struct timeval timeout;
 
     if (psmtp->ssl) {
-        if (ssl_pending(psmtp->ssl) > 0) {
-            nread = ssl_recv(psmtp->ssl, buf, len);
+        if (mtls_pending(psmtp->ssl) > 0) {
+            nread = mtls_recv(psmtp->ssl, buf, len);
             return nread;
         }
     }
@@ -186,14 +186,14 @@ static ssize_t readtimeout(SMTP *psmtp, void *buf, unsigned int len, int timeout
 
     FD_ZERO(&readfds);
     FD_SET(psmtp->sockfd, &readfds);
-    select(1, &readfds, NULL, NULL, &timeout);
+    select(psmtp->sockfd+1, &readfds, NULL, NULL, &timeout);
 
     if (FD_ISSET(psmtp->sockfd, &readfds))
     {
         if (psmtp->ssl != NULL) {
-            nread = ssl_recv(psmtp->ssl, buf, len);
+            nread = mtls_recv(psmtp->ssl, buf, len);
             if (nread < 0) {
-                ssl_close(psmtp->ssl);
+                mtls_close(psmtp->ssl);
                 psmtp->ssl = NULL;
             }
         } else {
@@ -352,7 +352,7 @@ static int Base64Encode(char *paInput, char *paOutput, int *iCount)
 }
 
 // strlen(paInput)/strlen(paOutput) = 4/3
-mxos_UNUSED static int Base64Decode(char *paInput, char *paOutput)
+static int Base64Decode(char *paInput, char *paOutput)
 {
     int i;
     char caFour[4] = {0}, *p = NULL, *q = NULL;
@@ -391,7 +391,7 @@ mxos_UNUSED static int Base64Decode(char *paInput, char *paOutput)
     return 0;
 }
 
-mxos_UNUSED static int MimeEncodeHeader(const char *charset, char *header)
+static int MimeEncodeHeader(const char *charset, char *header)
 {
     static const char defaultCharset[] = "gb2312";
     char strtmp[LINE_LEN];
@@ -432,7 +432,7 @@ static void SmtpPrintDebugInfo(SMTP *psmtp)
     if (psmtp == NULL)
         return;
 
-    printf("[SMTPCLIENT DEBUG %s] sockfd: %d, smtphost: %p, sender: %s, from: %s, to: %s,"
+    printf("[SMTPCLIENT _MXOS_DEBUG_ %s] sockfd: %d, smtphost: %p, sender: %s, from: %s, to: %s,"
            " smtpcmd: %s, smtprcv: %s, errcode: %d, errinfo: %s\n",
            formattime(time(NULL), temp, sizeof(temp)),
            psmtp->sockfd, psmtp->smtpserver,
@@ -513,7 +513,7 @@ static int SmtpRecv(SMTP *psmtp, const char *smtprcv, char *buf, const int len)
         return -2;
     }
 
-    SMTP_DEBUG(printf("[SMTPCLIENT DEBUG] SmtpRecv: %s\n", buf);)
+    SMTP_DEBUG(printf("[SMTPCLIENT _MXOS_DEBUG_] SmtpRecv: %s\n", buf);)
 
     SmtpParseMessage(psmtp, buf);
 
@@ -548,7 +548,7 @@ static int SmtpSendLine(SMTP *psmtp, const char *line)
 
     if (line != NULL && line[0] == '.')
     {
-        SMTP_DEBUG(printf("[SMTPCLIENT DEBUG] SmtpSend: %s\n", SMTP_DOT);)
+        SMTP_DEBUG(printf("[SMTPCLIENT _MXOS_DEBUG_] SmtpSend: %s\n", SMTP_DOT);)
 
         if ((errcode = writen(psmtp, SMTP_DOT, strlen(SMTP_DOT))) < 0)
         {
@@ -559,7 +559,7 @@ static int SmtpSendLine(SMTP *psmtp, const char *line)
 
     if (line != NULL && (len = strlen(line)) > 0)
     {
-        SMTP_DEBUG(printf("[SMTPCLIENT DEBUG] SmtpSend: %s\n", line);)
+        SMTP_DEBUG(printf("[SMTPCLIENT _MXOS_DEBUG_] SmtpSend: %s\n", line);)
 
         if ((errcode = writen(psmtp, line, len)) < 0)
         {
@@ -574,7 +574,7 @@ static int SmtpSendLine(SMTP *psmtp, const char *line)
     //if( line == NULL || len <= 0 || !( len >= 2 && line[len-1] == '\n' && line[len-2] == '\r' ) ) {
     if (line == NULL || len <= 0 || !(len >= 1 && line[len - 1] == '\n'))
     {
-        SMTP_DEBUG(printf("[SMTPCLIENT DEBUG] SmtpSend: \\r\\n\n");)
+        SMTP_DEBUG(printf("[SMTPCLIENT _MXOS_DEBUG_] SmtpSend: \\r\\n\n");)
 
         if (len >= 1 && line[len - 1] == '\r')
         {
@@ -678,7 +678,7 @@ static int SmtpOpen(SMTP *psmtp)
     if ((psmtp->smtpmode == SMTP_SECURITY_SSL)
             || (psmtp->smtpmode == SMTP_SECURITY_TLS))
     {
-        psmtp->ssl = ssl_connect(psmtp->sockfd, 0, NULL, &err);
+        psmtp->ssl = mtls_connect(psmtp->sockfd, 0, NULL, &err);
         if (psmtp->ssl == NULL)
         {
             close(psmtp->sockfd);
@@ -713,7 +713,7 @@ static int SmtpOpen(SMTP *psmtp)
 
         //smtp_step = __LINE__;
 
-        psmtp->ssl = ssl_connect(psmtp->sockfd, 0, NULL, &err);
+        psmtp->ssl = mtls_connect(psmtp->sockfd, 0, NULL, &err);
         if (psmtp->ssl == NULL)
         {
             close(psmtp->sockfd);

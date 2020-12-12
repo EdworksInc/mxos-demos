@@ -22,8 +22,8 @@
 ############################################################################### 
 
 
-NAME := App_scan
+NAME := SCAN
 
-$(NAME)_SOURCES := wifi_scan.c
+$(NAME)_SOURCES := main.c
 				      
 
