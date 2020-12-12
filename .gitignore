@@ -2,3 +2,5 @@
 build
 .cproject
 .project
+.gdbinit
+.openocd_cfg
