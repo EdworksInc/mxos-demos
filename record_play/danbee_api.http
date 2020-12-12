@@ -1,0 +1,31 @@
+# TTS (base url:  https://voice.danbee.ai/)
+POST https://voice.danbee.ai/tts/getUrl/7542e6fd-dc65-4199-80d5-329457b1e7be
+Content-Type : application/json
+
+{ "sentence": "안녕하세요.  여기는 성남의 명물 에드웍스입니다.  밥 다 되었으니 빨리 집으로 가세요." }
+
+###
+
+# STT 
+POST https://voice.danbee.ai/tts/getArrayBuffer/7542e6fd-dc65-4199-80d5-329457b1e7be
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="sentence"; filename="sample.raw"
+
+< c:\Users\sungy\Downloads\anonymous_1607768292529.wav
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="engine"
+
+google
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="encoding"
+
+LINEAR16
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="sampleRateHertz"
+
+16000
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+###
